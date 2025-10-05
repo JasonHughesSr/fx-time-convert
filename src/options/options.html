@@ -1,34 +1,74 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FX Timezones Options</title>
   <style>
     body { font: 14px/1.4 system-ui, Arial, sans-serif; margin: 20px; max-width: 720px; }
-    h1 { margin-top: 0; }
-    #tz-input { width: 280px; padding: 6px; }
-    button { padding: 6px 10px; }
+    h1 { margin-top: 0; color: #333; }
+    #tz-input { width: 280px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+    button { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; background: #f8f9fa; cursor: pointer; }
+    button:hover { background: #e9ecef; }
     ul { list-style: none; padding: 0; margin-top: 10px; }
-    li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; }
-    code { background: #f5f5f5; padding: 2px 4px; border-radius: 4px; }
+    li { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid #eee; }
+    li:nth-child(even) { background: #f8f9fa; }
+    code { background: #e9ecef; padding: 3px 6px; border-radius: 4px; font-family: 'Courier New', monospace; }
+    .examples { background: #f0f8ff; padding: 15px; border-radius: 6px; margin: 15px 0; }
+    .examples h3 { margin-top: 0; color: #0066cc; }
+    .examples .tz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+    .examples code { cursor: pointer; display: inline-block; margin: 2px; }
+    .examples code:hover { background: #d0e8ff; }
   </style>
 </head>
 <body>
   <h1>FX Timezones Settings</h1>
-  <p>Enter IANA time zone IDs (for example <code>America/Chicago</code>, <code>Europe/London</code>, <code>Asia/Tokyo</code>).</p>
+  <p>Add or remove time zones to display in the popup. Changes are saved automatically. Click on any example below to add it quickly.</p>
 
   <div>
     <input id="tz-input" placeholder="e.g. Europe/London" />
     <button id="add">Add</button>
-    <button id="save">Save</button>
   </div>
 
   <ul id="list"></ul>
 
+  <div class="examples">
+    <h3>Common Time Zones (click to add)</h3>
+    <div class="tz-grid">
+      <code onclick="addQuick('America/New_York')">America/New_York (Eastern)</code>
+      <code onclick="addQuick('America/Chicago')">America/Chicago (Central)</code>
+      <code onclick="addQuick('America/Denver')">America/Denver (Mountain)</code>
+      <code onclick="addQuick('America/Los_Angeles')">America/Los_Angeles (Pacific)</code>
+      <code onclick="addQuick('Europe/London')">Europe/London (GMT/BST)</code>
+      <code onclick="addQuick('Europe/Paris')">Europe/Paris (CET/CEST)</code>
+      <code onclick="addQuick('Asia/Tokyo')">Asia/Tokyo (JST)</code>
+      <code onclick="addQuick('Asia/Shanghai')">Asia/Shanghai (CST)</code>
+      <code onclick="addQuick('Asia/Kolkata')">Asia/Kolkata (IST)</code>
+      <code onclick="addQuick('Australia/Sydney')">Australia/Sydney (AEST/AEDT)</code>
+      <code onclick="addQuick('UTC')">UTC</code>
+      <code onclick="addQuick('America/Sao_Paulo')">America/Sao_Paulo (BRT)</code>
+    </div>
+  </div>
+
   <p>
-    Tip: See the canonical list of IANA time zone names by searching for “IANA time zone database”. Your operating system’s names must match IANA IDs.
+    <strong>Tip:</strong> These are IANA time zone identifiers. You can find more at 
+    <a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank" rel="noopener">Wikipedia's time zone list</a>.
   </p>
 
   <script src="options.js"></script>
+  <script>
+    async function addQuick(tz) {
+      // Check if timezone already exists
+      const existing = [...document.querySelectorAll("#list code")].map(n => n.textContent.trim());
+      if (existing.includes(tz)) {
+        alert("This timezone is already in your list!");
+        return;
+      }
+      
+      // Add to input and trigger add button
+      document.getElementById('tz-input').value = tz;
+      document.getElementById('add').click();
+    }
+  </script>
 </body>
 </html>

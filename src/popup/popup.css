@@ -1,10 +1,17 @@
-body { font: 14px/1.4 system-ui, Arial, sans-serif; margin: 12px; min-width: 260px; }
+body { font: 14px/1.4 system-ui, Arial, sans-serif; margin: 12px; min-width: 280px; }
 header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 h1 { font-size: 15px; margin: 0; }
 ul { list-style: none; padding: 0; margin: 8px 0 0; }
 li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; }
 li:last-child { border-bottom: none; }
-.time { font-variant-numeric: tabular-nums; }
+.local-time { 
+  background: #f0f8ff; 
+  border: 1px solid #d0e8ff; 
+  border-radius: 4px; 
+  margin-bottom: 8px; 
+  font-weight: 500;
+}
+.time { font-variant-numeric: tabular-nums; font-weight: 600; }
 footer { margin-top: 10px; text-align: right; }
-a { text-decoration: none; }
+a { text-decoration: none; color: #0066cc; }
 a:hover { text-decoration: underline; }

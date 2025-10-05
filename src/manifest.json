@@ -1,14 +1,26 @@
 {
   "manifest_version": 3,
   "name": "FX Timezones",
-  "version": "0.1.1",
-  "description": "Show the current time across a configurable list of time zones.",
+  "version": "1.0.0",
+  "description": "Time zone converter showing your local time plus configurable world time zones. Features custom clock icon and browser storage.",
+  "developer": {
+    "name": "Jason Hughes Sr",
+    "url": "https://github.com/JasonHughesSr/fx-time-convert"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "fx-timezones@jasonsdev.local"
+    }
+  },
   "action": {
-    "default_title": "FX Timezones",
+    "default_title": "FX Timezones - World Clock",
     "default_popup": "popup/popup.html",
     "default_icon": "icons/clock.svg"
   },
   "icons": {
+    "16": "icons/clock.svg",
+    "32": "icons/clock.svg", 
+    "48": "icons/clock.svg",
     "128": "icons/clock.svg"
   },
   "options_ui": {
