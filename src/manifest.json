@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "FX Timezones",
+  "version": "0.1.1",
+  "description": "Show the current time across a configurable list of time zones.",
+  "action": {
+    "default_title": "FX Timezones",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/clock.svg"
+  },
+  "icons": {
+    "128": "icons/clock.svg"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage"
+  ]
+}

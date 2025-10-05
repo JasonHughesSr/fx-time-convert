@@ -1,0 +1,10 @@
+body { font: 14px/1.4 system-ui, Arial, sans-serif; margin: 12px; min-width: 260px; }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+h1 { font-size: 15px; margin: 0; }
+ul { list-style: none; padding: 0; margin: 8px 0 0; }
+li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; }
+li:last-child { border-bottom: none; }
+.time { font-variant-numeric: tabular-nums; }
+footer { margin-top: 10px; text-align: right; }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
