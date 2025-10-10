@@ -113,8 +113,12 @@ async function load() {
 }
 
 addBtn.addEventListener("click", async () => {
+  console.log("Add button clicked!");
   const tz = inputEl.value.trim();
+  console.log("Timezone from input:", tz);
+  
   if (!tz) {
+    console.log("No timezone provided, focusing input");
     inputEl.focus();
     return;
   }

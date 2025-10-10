@@ -1,5 +1,131 @@
 const B = typeof browser !== "undefined" ? browser : chrome;
 
+// Global variable to track custom timestamp
+let customTimestamp = null;
+
+// Dark mode functionality
+async function loadDarkMode() {
+  try {
+    const result = await B.storage.sync.get({ darkMode: false });
+    const isDarkMode = result.darkMode;
+    
+    if (isDarkMode) {
+      document.body.classList.add('dark-mode');
+      document.getElementById('dark-mode-toggle').textContent = '☀️';
+    } else {
+      document.body.classList.remove('dark-mode');
+      document.getElementById('dark-mode-toggle').textContent = '🌙';
+    }
+    
+    console.log('Dark mode loaded:', isDarkMode);
+  } catch (e) {
+    console.error('Error loading dark mode setting:', e);
+  }
+}
+
+async function toggleDarkMode() {
+  try {
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    const newDarkMode = !isDarkMode;
+    
+    // Update UI
+    if (newDarkMode) {
+      document.body.classList.add('dark-mode');
+      document.getElementById('dark-mode-toggle').textContent = '☀️';
+    } else {
+      document.body.classList.remove('dark-mode');
+      document.getElementById('dark-mode-toggle').textContent = '🌙';
+    }
+    
+    // Save to storage
+    await B.storage.sync.set({ darkMode: newDarkMode });
+    console.log('Dark mode toggled to:', newDarkMode);
+  } catch (e) {
+    console.error('Error toggling dark mode:', e);
+  }
+}
+
+// Clipboard functionality
+async function copyTimestampToClipboard(event) {
+  try {
+    const timeElement = event.target;
+    const timezone = timeElement.getAttribute('data-timezone');
+    const timestamp = timeElement.getAttribute('data-timestamp');
+    
+    if (!timestamp || !timezone) {
+      console.error('No timestamp or timezone data found');
+      return;
+    }
+    
+    // Create a date object from the ISO timestamp
+    const date = new Date(timestamp);
+    
+    // Get the date/time components in the target timezone
+    const year = date.toLocaleString('en-CA', { timeZone: timezone, year: 'numeric' });
+    const month = date.toLocaleString('en-CA', { timeZone: timezone, month: '2-digit' });
+    const day = date.toLocaleString('en-CA', { timeZone: timezone, day: '2-digit' });
+    const hour = date.toLocaleString('en-CA', { timeZone: timezone, hour: '2-digit', hour12: false });
+    const minute = date.toLocaleString('en-CA', { timeZone: timezone, minute: '2-digit' });
+    const second = date.toLocaleString('en-CA', { timeZone: timezone, second: '2-digit' });
+    
+    // Calculate UTC offset
+    const utcDate = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+    const localDate = new Date(date.toLocaleString('en-US', { timeZone: timezone }));
+    const offsetMinutes = (localDate.getTime() - utcDate.getTime()) / (1000 * 60);
+    
+    const offsetHours = Math.floor(Math.abs(offsetMinutes) / 60);
+    const offsetMins = Math.abs(offsetMinutes) % 60;
+    const offsetSign = offsetMinutes >= 0 ? '+' : '-';
+    const offsetString = `${offsetSign}${offsetHours.toString().padStart(2, '0')}:${offsetMins.toString().padStart(2, '0')}`;
+    
+    // Build ISO 8601 string: YYYY-MM-DDTHH:mm:ss+HH:mm
+    const isoString = `${year}-${month}-${day}T${hour}:${minute}:${second}${offsetString}`;
+    
+    // Copy the ISO 8601 timestamp with UTC offset
+    await navigator.clipboard.writeText(isoString);
+    
+    // Show feedback
+    showCopyFeedback(timeElement);
+    console.log('ISO timestamp with offset copied to clipboard:', isoString);
+    
+  } catch (e) {
+    console.error('Error copying to clipboard:', e);
+    showCopyFeedback(event.target, true);
+  }
+}
+
+function showCopyFeedback(element, isError = false) {
+  // Find the time text element within the clicked element
+  const timeTextElement = element.querySelector('.time-text') || element;
+  const copyIconElement = element.querySelector('.copy-icon');
+  
+  // Store original content
+  const originalText = timeTextElement.textContent;
+  const originalTitle = element.title;
+  
+  // Show feedback
+  timeTextElement.textContent = isError ? '❌ Error' : '✓ Copied!';
+  element.title = isError ? 'Copy failed' : 'Copied to clipboard';
+  timeTextElement.style.color = isError ? '#dc3545' : '#28a745';
+  
+  // Hide copy icon during feedback
+  if (copyIconElement) {
+    copyIconElement.style.display = 'none';
+  }
+  
+  // Restore original content after 1.5 seconds
+  setTimeout(() => {
+    timeTextElement.textContent = originalText;
+    element.title = originalTitle;
+    timeTextElement.style.color = '';
+    
+    // Show copy icon again
+    if (copyIconElement) {
+      copyIconElement.style.display = '';
+    }
+  }, 1500);
+}
+
 function formatTime(d, timeZone) {
   try {
     return new Intl.DateTimeFormat(undefined, {
@@ -11,6 +137,52 @@ function formatTime(d, timeZone) {
     }).format(d);
   } catch (e) {
     console.error("Error formatting time:", e, "TimeZone:", timeZone);
+    return "Invalid TZ";
+  }
+}
+
+function formatTimeConditional(d, timeZone, referenceDate) {
+  try {
+    // Get the date in the target timezone
+    const targetDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(d);
+    
+    // Get the reference date in the same format
+    const refDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(referenceDate);
+    
+    // If dates are the same, show only time
+    if (targetDate === refDate) {
+      return new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+        timeZone
+      }).format(d);
+    } else {
+      // If dates are different, show full date and time
+      return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+        timeZone
+      }).format(d);
+    }
+  } catch (e) {
+    console.error("Error formatting conditional time:", e, "TimeZone:", timeZone);
     return "Invalid TZ";
   }
 }
@@ -84,25 +256,82 @@ function render(times, localTime) {
   
   ul.innerHTML = "";
   
-  // Add local time at the top
-  const localLi = document.createElement("li");
-  localLi.className = "local-time";
-  const localLabel = document.createElement("span");
-  localLabel.textContent = "Your Local Time";
-  const localTimeSpan = document.createElement("span");
-  localTimeSpan.className = "time";
+  const referenceTime = customTimestamp || localTime;
   
-  try {
-    const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    console.log("User timezone:", userTimeZone);
-    localTimeSpan.textContent = formatDateTime(localTime, userTimeZone);
-  } catch (e) {
-    console.error("Error formatting local time:", e);
-    localTimeSpan.textContent = localTime.toLocaleString();
+  // Add custom time indicator if using custom timestamp
+  if (customTimestamp) {
+    const customLi = document.createElement("li");
+    customLi.className = "custom-time";
+    const customLabel = document.createElement("span");
+    customLabel.textContent = "Selected Time";
+    const customTimeSpan = document.createElement("span");
+    customTimeSpan.className = "time clickable-time";
+    customTimeSpan.setAttribute('data-timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    customTimeSpan.setAttribute('data-timestamp', customTimestamp.toISOString());
+    customTimeSpan.title = "Click to copy timestamp";
+    
+    const timeWrapper = document.createElement("span");
+    timeWrapper.className = "time-wrapper";
+    
+    const timeText = document.createElement("span");
+    timeText.className = "time-text";
+    
+    const copyIcon = document.createElement("span");
+    copyIcon.className = "copy-icon";
+    copyIcon.innerHTML = "📋";
+    
+    try {
+      const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      timeText.textContent = formatDateTime(customTimestamp, userTimeZone);
+    } catch (e) {
+      console.error("Error formatting custom time:", e);
+      timeText.textContent = customTimestamp.toLocaleString();
+    }
+    
+    timeWrapper.appendChild(timeText);
+    timeWrapper.appendChild(copyIcon);
+    customTimeSpan.appendChild(timeWrapper);
+    
+    customLi.append(customLabel, customTimeSpan);
+    ul.appendChild(customLi);
+  } else {
+    // Add local time at the top (only when not using custom timestamp)
+    const localLi = document.createElement("li");
+    localLi.className = "local-time";
+    const localLabel = document.createElement("span");
+    localLabel.textContent = "Your Local Time";
+    const localTimeSpan = document.createElement("span");
+    localTimeSpan.className = "time clickable-time";
+    localTimeSpan.setAttribute('data-timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    localTimeSpan.setAttribute('data-timestamp', localTime.toISOString());
+    localTimeSpan.title = "Click to copy timestamp";
+    
+    const timeWrapper = document.createElement("span");
+    timeWrapper.className = "time-wrapper";
+    
+    const timeText = document.createElement("span");
+    timeText.className = "time-text";
+    
+    const copyIcon = document.createElement("span");
+    copyIcon.className = "copy-icon";
+    copyIcon.innerHTML = "📋";
+    
+    try {
+      const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      console.log("User timezone:", userTimeZone);
+      timeText.textContent = formatDateTime(localTime, userTimeZone);
+    } catch (e) {
+      console.error("Error formatting local time:", e);
+      timeText.textContent = localTime.toLocaleString();
+    }
+    
+    timeWrapper.appendChild(timeText);
+    timeWrapper.appendChild(copyIcon);
+    localTimeSpan.appendChild(timeWrapper);
+    
+    localLi.append(localLabel, localTimeSpan);
+    ul.appendChild(localLi);
   }
-  
-  localLi.append(localLabel, localTimeSpan);
-  ul.appendChild(localLi);
   
   // Add configured time zones
   if (times && times.length > 0) {
@@ -113,8 +342,25 @@ function render(times, localTime) {
       const friendlyName = getTimeZoneName(tz);
       label.textContent = friendlyName !== tz ? friendlyName : tz.replace('_', ' ');
       const time = document.createElement("span");
-      time.className = "time";
-      time.textContent = formatTime(now, tz);
+      time.className = "time clickable-time";
+      time.setAttribute('data-timezone', tz);
+      time.setAttribute('data-timestamp', now.toISOString());
+      time.title = "Click to copy timestamp";
+      
+      const timeWrapper = document.createElement("span");
+      timeWrapper.className = "time-wrapper";
+      
+      const timeText = document.createElement("span");
+      timeText.className = "time-text";
+      timeText.textContent = formatTimeConditional(now, tz, referenceTime);
+      
+      const copyIcon = document.createElement("span");
+      copyIcon.className = "copy-icon";
+      copyIcon.innerHTML = "📋";
+      
+      timeWrapper.appendChild(timeText);
+      timeWrapper.appendChild(copyIcon);
+      time.appendChild(timeWrapper);
       li.append(label, time);
       ul.appendChild(li);
     });
@@ -126,6 +372,11 @@ function render(times, localTime) {
     noTzLi.style.color = "#666";
     ul.appendChild(noTzLi);
   }
+  
+  // Add click event listeners to all time elements
+  document.querySelectorAll('.clickable-time').forEach(timeElement => {
+    timeElement.addEventListener('click', copyTimestampToClipboard);
+  });
 }
 
 async function tick() {
@@ -133,7 +384,7 @@ async function tick() {
     console.log("Tick function called");
     const tzs = await getTimezones();
     console.log("Retrieved timezones:", tzs);
-    const now = new Date();
+    const now = customTimestamp || new Date();
     console.log("Current time:", now);
     render(tzs.map(tz => ({ tz, now })), now);
   } catch (e) {
@@ -148,11 +399,64 @@ document.getElementById("open-options").addEventListener("click", (e) => {
   B.runtime.openOptionsPage();
 });
 
+// Dark mode toggle
+document.getElementById("dark-mode-toggle").addEventListener("click", toggleDarkMode);
+
+// Timestamp picker functionality
+document.getElementById("timestamp-btn").addEventListener("click", () => {
+  const modal = document.getElementById("timestamp-modal");
+  const datetimeInput = document.getElementById("datetime-input");
+  
+  // Set current time as default
+  const now = customTimestamp || new Date();
+  const localISOTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  datetimeInput.value = localISOTime;
+  
+  modal.style.display = "flex";
+});
+
+document.getElementById("close-modal").addEventListener("click", () => {
+  document.getElementById("timestamp-modal").style.display = "none";
+});
+
+document.getElementById("apply-timestamp").addEventListener("click", () => {
+  const datetimeInput = document.getElementById("datetime-input");
+  const selectedDateTime = datetimeInput.value;
+  
+  if (selectedDateTime) {
+    customTimestamp = new Date(selectedDateTime);
+    console.log("Custom timestamp set to:", customTimestamp);
+    tick(); // Refresh the display
+  }
+  
+  document.getElementById("timestamp-modal").style.display = "none";
+});
+
+document.getElementById("reset-timestamp").addEventListener("click", () => {
+  customTimestamp = null;
+  console.log("Reset to current time");
+  tick(); // Refresh the display
+  document.getElementById("timestamp-modal").style.display = "none";
+});
+
+// Close modal when clicking outside
+document.getElementById("timestamp-modal").addEventListener("click", (e) => {
+  if (e.target.id === "timestamp-modal") {
+    document.getElementById("timestamp-modal").style.display = "none";
+  }
+});
+
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
   console.log("DOM loaded, initializing popup...");
+  loadDarkMode(); // Load dark mode setting first
   tick();
-  setInterval(tick, 1000);
+  // Only set interval for live updates when not using custom timestamp
+  setInterval(() => {
+    if (!customTimestamp) {
+      tick();
+    }
+  }, 1000);
 });
 
 // Fallback if DOMContentLoaded already fired
@@ -161,6 +465,11 @@ if (document.readyState === 'loading') {
 } else {
   // Document already loaded
   console.log("Document already loaded, initializing popup...");
+  loadDarkMode(); // Load dark mode setting first
   tick();
-  setInterval(tick, 1000);
+  setInterval(() => {
+    if (!customTimestamp) {
+      tick();
+    }
+  }, 1000);
 }

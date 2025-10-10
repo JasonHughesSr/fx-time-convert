@@ -1,8 +1,19 @@
-body { font: 14px/1.4 system-ui, Arial, sans-serif; margin: 12px; min-width: 280px; }
+body { font: 14px/1.4 system-ui, Arial, sans-serif; margin: 12px; min-width: 350px; }
 header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-h1 { font-size: 15px; margin: 0; }
+h1 { font-size: 15px; margin: 0; flex: 1; }
+#dark-mode-toggle,
+#timestamp-btn { 
+  background: none; 
+  border: 1px solid #ddd; 
+  border-radius: 4px; 
+  padding: 4px 8px; 
+  cursor: pointer; 
+  font-size: 14px;
+}
+#dark-mode-toggle:hover,
+#timestamp-btn:hover { background: #f0f0f0; }
 ul { list-style: none; padding: 0; margin: 8px 0 0; }
-li { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #eee; }
+li { display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #eee; gap: 20px; }
 li:last-child { border-bottom: none; }
 .local-time { 
   background: #f0f8ff; 
@@ -11,7 +22,240 @@ li:last-child { border-bottom: none; }
   margin-bottom: 8px; 
   font-weight: 500;
 }
+.custom-time {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
 .time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.time-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.time-text {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.copy-icon {
+  font-size: 12px;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.clickable-time { 
+  cursor: pointer; 
+  transition: all 0.2s ease;
+  border-radius: 3px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+.clickable-time:hover { 
+  background: rgba(0, 102, 204, 0.1);
+  transform: scale(1.02);
+}
+.clickable-time:hover .copy-icon {
+  opacity: 1;
+}
 footer { margin-top: 10px; text-align: right; }
 a { text-decoration: none; color: #0066cc; }
 a:hover { text-decoration: underline; }
+
+/* Modal styles */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: white;
+  border-radius: 8px;
+  padding: 0;
+  min-width: 280px;
+  max-width: 90vw;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #eee;
+}
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.close-btn:hover {
+  background: #f0f0f0;
+  border-radius: 50%;
+}
+.modal-body {
+  padding: 20px;
+}
+.modal-body label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+#datetime-input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+.modal-buttons button {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#apply-timestamp {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+#apply-timestamp:hover {
+  background: #0056b3;
+}
+#reset-timestamp {
+  background: #6c757d;
+  color: white;
+  border-color: #6c757d;
+}
+#reset-timestamp:hover {
+  background: #545b62;
+}
+
+/* Dark mode styles */
+body.dark-mode {
+  background: #1a1a1a;
+  color: #e0e0e0;
+}
+
+body.dark-mode header {
+  color: #e0e0e0;
+}
+
+body.dark-mode #dark-mode-toggle,
+body.dark-mode #timestamp-btn {
+  background: #2d2d2d;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+body.dark-mode #dark-mode-toggle:hover,
+body.dark-mode #timestamp-btn:hover {
+  background: #3d3d3d;
+}
+
+body.dark-mode li {
+  border-bottom-color: #333;
+}
+
+body.dark-mode .local-time {
+  background: #1e3a5f;
+  border-color: #2d5aa0;
+  color: #e0e0e0;
+}
+
+body.dark-mode .custom-time {
+  background: #3d3520;
+  border-color: #5a5020;
+  color: #e0e0e0;
+}
+
+body.dark-mode a {
+  color: #66b3ff;
+}
+
+body.dark-mode a:hover {
+  color: #99ccff;
+}
+
+/* Dark mode modal styles */
+body.dark-mode .modal {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+body.dark-mode .modal-content {
+  background: #2d2d2d;
+  color: #e0e0e0;
+}
+
+body.dark-mode .modal-header {
+  border-bottom-color: #555;
+}
+
+body.dark-mode .close-btn:hover {
+  background: #3d3d3d;
+}
+
+body.dark-mode #datetime-input {
+  background: #1a1a1a;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+body.dark-mode .modal-buttons button {
+  background: #3d3d3d;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+body.dark-mode #apply-timestamp {
+  background: #0056b3;
+  border-color: #0056b3;
+}
+
+body.dark-mode #apply-timestamp:hover {
+  background: #004494;
+}
+
+body.dark-mode #reset-timestamp {
+  background: #5a6268;
+  border-color: #5a6268;
+}
+
+body.dark-mode #reset-timestamp:hover {
+  background: #545b62;
+}
+
+body.dark-mode .clickable-time:hover {
+  background: rgba(102, 179, 255, 0.2);
+}
+
+body.dark-mode .copy-icon {
+  opacity: 0.5;
+}
+
+body.dark-mode .clickable-time:hover .copy-icon {
+  opacity: 0.9;
+}
