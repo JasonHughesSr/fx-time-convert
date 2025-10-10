@@ -1,10 +1,10 @@
-# FX Time Convert
+# FX Timezones (Originally FX Time Convert)
 
 A powerful Firefox extension for easy time zone conversion with advanced features. Shows your current browser time plus configurable world time zones in a convenient popup with custom timestamp selection, dark mode, and clipboard integration.
 
 ## Use Case
 
-**Working across time zones has never been easier.** Whether you're coordinating with remote teams, scheduling international meetings, or simply curious about what time it is for friends and family around the world, FX Time Convert puts world times at your fingertips.
+**Working across time zones has never been easier.** Whether you're coordinating with remote teams, scheduling international meetings, or simply curious about what time it is for friends and family around the world, FX Timezones puts world times at your fingertips.
 
 ### Perfect for:
 
@@ -19,7 +19,7 @@ A powerful Firefox extension for easy time zone conversion with advanced feature
 - **Students & Educators**: Schedule virtual classes and study sessions with international participants
 - **Developers & System Admins**: Copy precise timestamps for logs, APIs, and debugging
 
-### Why FX Time Convert?
+### Why FX Timezones?
 
 Instead of opening multiple tabs, using external websites, or doing mental calculations, get instant access to all the time zones that matter to you with a single click. The extension stays out of your way until you need it, then provides accurate, up-to-date time information in a clean, readable format with powerful features for professionals.
 
