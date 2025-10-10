@@ -28,16 +28,22 @@ function testBrowserAPI() {
 async function testStorage() {
     const result = document.getElementById('storage-result');
     result.textContent = '';
-    
+
     try {
         log('storage-result', 'Testing storage write...');
-        const testData = { 
+        const testData = {
             timezones: ["America/New_York", "Europe/London", "Asia/Tokyo"],
             testTimestamp: Date.now()
         };
-        
-        await B.storage.sync.set(testData);
-        log('storage-result', 'Storage write successful ✓');
+
+        try {
+            await B.storage.sync.set(testData);
+            log('storage-result', 'Storage write successful (sync) ✓');
+        } catch (syncError) {
+            log('storage-result', 'Sync storage failed, trying local storage: ' + syncError.message, true);
+            await B.storage.local.set(testData);
+            log('storage-result', 'Local storage write successful ✓');
+        }
         log('storage-result', 'Written: ' + JSON.stringify(testData, null, 2));
     } catch (e) {
         log('storage-result', 'Storage write failed: ' + e.message, true);
@@ -47,11 +53,18 @@ async function testStorage() {
 
 async function testStorageRead() {
     const result = document.getElementById('storage-result');
-    
+
     try {
         log('storage-result', 'Testing storage read...');
-        const data = await B.storage.sync.get(['timezones', 'testTimestamp']);
-        log('storage-result', 'Storage read successful ✓');
+        let data;
+        try {
+            data = await B.storage.sync.get(['timezones', 'testTimestamp']);
+            log('storage-result', 'Sync storage read successful ✓');
+        } catch (syncError) {
+            log('storage-result', 'Sync storage read failed, trying local storage: ' + syncError.message, true);
+            data = await B.storage.local.get(['timezones', 'testTimestamp']);
+            log('storage-result', 'Local storage read successful ✓');
+        }
         log('storage-result', 'Read: ' + JSON.stringify(data, null, 2));
     } catch (e) {
         log('storage-result', 'Storage read failed: ' + e.message, true);
@@ -61,8 +74,14 @@ async function testStorageRead() {
 
 async function clearStorage() {
     try {
-        await B.storage.sync.clear();
-        log('storage-result', 'Storage cleared ✓');
+        try {
+            await B.storage.sync.clear();
+            log('storage-result', 'Sync storage cleared ✓');
+        } catch (syncError) {
+            log('storage-result', 'Sync clear failed, trying local storage: ' + syncError.message, true);
+            await B.storage.local.clear();
+            log('storage-result', 'Local storage cleared ✓');
+        }
     } catch (e) {
         log('storage-result', 'Storage clear failed: ' + e.message, true);
     }

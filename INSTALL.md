@@ -24,6 +24,21 @@
    - Add/remove time zones as needed
    - Click "Save" to persist changes
 
+## For Firefox for Android
+
+1. **Install on a supported build**:
+   - Use Firefox for Android Nightly (120+) or another build with full add-on support
+   - Sideload the extension's `.xpi` file or install it from your custom add-on collection
+
+2. **Open the extension**:
+   - Tap the Firefox menu (⋮) → **Add-ons**
+   - Select **FX Timezones**
+   - The interface opens in a dedicated browser tab optimized for mobile screens
+
+3. **Manage settings**:
+   - Tap **Edit time zones** within the tab to adjust your list
+   - Changes are saved with the same logic as desktop: try encrypted `browser.storage.sync` first, then fall back to `browser.storage.local` if sync is unavailable (common on Android)
+
 ## Extension Features
 
 ✅ **Custom Clock Icon**: Red and blue hour hands at 1 and 6 o'clock  

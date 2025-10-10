@@ -200,6 +200,44 @@ body.dark-mode #timestamp-btn:hover {
   background: #3d3d3d;
 }
 
+body.android-layout {
+  min-width: unset;
+  margin: 16px;
+}
+
+body.android-layout header {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.android-layout header h1 {
+  flex-basis: 100%;
+}
+
+body.android-layout footer {
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  body {
+    min-width: unset;
+    margin: 12px 10px;
+  }
+
+  header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  header h1 {
+    flex-basis: 100%;
+  }
+
+  footer {
+    text-align: center;
+  }
+}
+
 body.dark-mode li {
   border-bottom-color: #333;
 }

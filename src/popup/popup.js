@@ -3,12 +3,48 @@ const B = typeof browser !== "undefined" ? browser : chrome;
 // Global variable to track custom timestamp
 let customTimestamp = null;
 
+async function storageGet(defaults) {
+  if (B.storage && B.storage.sync) {
+    try {
+      return await B.storage.sync.get(defaults);
+    } catch (error) {
+      console.warn("Sync storage unavailable, falling back to local storage", error);
+    }
+  }
+
+  return B.storage.local.get(defaults);
+}
+
+async function storageSet(values) {
+  if (B.storage && B.storage.sync) {
+    try {
+      await B.storage.sync.set(values);
+      return;
+    } catch (error) {
+      console.warn("Sync storage unavailable, falling back to local storage", error);
+    }
+  }
+
+  await B.storage.local.set(values);
+}
+
+async function configureLayoutForPlatform() {
+  try {
+    const platformInfo = await B.runtime.getPlatformInfo();
+    if (platformInfo && platformInfo.os === "android") {
+      document.body.classList.add("android-layout");
+    }
+  } catch (error) {
+    console.warn("Unable to determine platform information", error);
+  }
+}
+
 // Dark mode functionality
 async function loadDarkMode() {
   try {
-    const result = await B.storage.sync.get({ darkMode: false });
+    const result = await storageGet({ darkMode: false });
     const isDarkMode = result.darkMode;
-    
+
     if (isDarkMode) {
       document.body.classList.add('dark-mode');
       document.getElementById('dark-mode-toggle').textContent = '☀️';
@@ -38,7 +74,7 @@ async function toggleDarkMode() {
     }
     
     // Save to storage
-    await B.storage.sync.set({ darkMode: newDarkMode });
+    await storageSet({ darkMode: newDarkMode });
     console.log('Dark mode toggled to:', newDarkMode);
   } catch (e) {
     console.error('Error toggling dark mode:', e);
@@ -252,22 +288,11 @@ function getTimeZoneName(timeZone) {
 async function getTimezones() {
   try {
     console.log("Attempting to get timezones from storage...");
-    
-    // Try sync storage first, fallback to local storage
-    let result;
-    try {
-      result = await B.storage.sync.get({
-        timezones: ["America/Chicago", "Asia/Kolkata", "Europe/London", "Asia/Tokyo"]
-      });
-      console.log("Retrieved from sync storage:", result);
-    } catch (syncError) {
-      console.warn("Sync storage failed, trying local storage:", syncError);
-      result = await B.storage.local.get({
-        timezones: ["America/Chicago", "Asia/Kolkata", "Europe/London", "Asia/Tokyo"]
-      });
-      console.log("Retrieved from local storage:", result);
-    }
-    
+    const result = await storageGet({
+      timezones: ["America/Chicago", "Asia/Kolkata", "Europe/London", "Asia/Tokyo"]
+    });
+    console.log("Retrieved timezones from storage:", result);
+
     return result.timezones;
   } catch (e) {
     console.error("Error getting timezones from storage:", e);
@@ -486,6 +511,7 @@ document.getElementById("timestamp-modal").addEventListener("click", (e) => {
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
   console.log("DOM loaded, initializing popup...");
+  configureLayoutForPlatform();
   loadDarkMode(); // Load dark mode setting first
   tick();
   // Only set interval for live updates when not using custom timestamp
@@ -502,6 +528,7 @@ if (document.readyState === 'loading') {
 } else {
   // Document already loaded
   console.log("Document already loaded, initializing popup...");
+  configureLayoutForPlatform();
   loadDarkMode(); // Load dark mode setting first
   tick();
   setInterval(() => {
