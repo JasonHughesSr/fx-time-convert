@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FX Timezones",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Time zone converter with custom timestamps, dark mode, and clipboard integration. Perfect for remote teams, international meetings, and global coordination.",
   "developer": {
     "name": "Jason Hughes Sr",
