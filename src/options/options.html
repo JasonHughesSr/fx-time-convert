@@ -19,6 +19,24 @@
     .examples .tz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
     .examples code { cursor: pointer; display: inline-block; margin: 2px; }
     .examples code:hover { background: #d0e8ff; }
+    .donate-button {
+      background: #FFDD00;
+      color: #000000;
+      border: 2px solid #000000;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .donate-button:hover {
+      background: #FFE55C;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -131,6 +149,18 @@
     <strong>Tip:</strong> These are IANA time zone identifiers. You can find more at 
     <a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones" target="_blank" rel="noopener">Wikipedia's time zone list</a>.
   </p>
+
+  <div class="donation-section">
+    <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+    <p style="text-align: center; color: #666; margin-bottom: 10px;">
+      If you find this extension useful, consider supporting its development:
+    </p>
+    <div style="text-align: center;">
+      <button id="donate-btn" class="donate-button">
+        ☕ Buy me a coffee
+      </button>
+    </div>
+  </div>
 
   <script src="options.js"></script>
   <script src="options-ui.js"></script>

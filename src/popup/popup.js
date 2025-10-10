@@ -60,26 +60,48 @@ async function copyTimestampToClipboard(event) {
     // Create a date object from the ISO timestamp
     const date = new Date(timestamp);
     
-    // Get the date/time components in the target timezone
-    const year = date.toLocaleString('en-CA', { timeZone: timezone, year: 'numeric' });
-    const month = date.toLocaleString('en-CA', { timeZone: timezone, month: '2-digit' });
-    const day = date.toLocaleString('en-CA', { timeZone: timezone, day: '2-digit' });
-    const hour = date.toLocaleString('en-CA', { timeZone: timezone, hour: '2-digit', hour12: false });
-    const minute = date.toLocaleString('en-CA', { timeZone: timezone, minute: '2-digit' });
-    const second = date.toLocaleString('en-CA', { timeZone: timezone, second: '2-digit' });
+    // Simple approach: Use Intl.DateTimeFormat to get properly formatted datetime
+    const formatter = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      timeZoneName: 'longOffset'
+    });
     
-    // Calculate UTC offset
-    const utcDate = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
-    const localDate = new Date(date.toLocaleString('en-US', { timeZone: timezone }));
-    const offsetMinutes = (localDate.getTime() - utcDate.getTime()) / (1000 * 60);
+    const formatted = formatter.format(date);
+    console.log('Formatted time:', formatted);
     
-    const offsetHours = Math.floor(Math.abs(offsetMinutes) / 60);
-    const offsetMins = Math.abs(offsetMinutes) % 60;
-    const offsetSign = offsetMinutes >= 0 ? '+' : '-';
-    const offsetString = `${offsetSign}${offsetHours.toString().padStart(2, '0')}:${offsetMins.toString().padStart(2, '0')}`;
+    // Extract the offset from the formatted string
+    const parts = formatted.split(' ');
+    const datePart = parts[0]; // YYYY-MM-DD
+    const timePart = parts[1]; // HH:mm:ss
+    const offsetPart = parts[2] || '+00:00'; // +HH:mm or GMT offset
+    
+    // Convert GMT offset format to ISO format if needed
+    let isoOffset = offsetPart;
+    if (offsetPart.startsWith('GMT')) {
+      if (offsetPart === 'GMT') {
+        isoOffset = '+00:00';
+      } else {
+        // Extract +/-HH:MM from GMT+HH:MM
+        isoOffset = offsetPart.replace('GMT', '');
+        if (!isoOffset.includes(':')) {
+          // Convert +HHMM to +HH:MM if needed
+          if (isoOffset.length === 3) { // +HH
+            isoOffset += ':00';
+          } else if (isoOffset.length === 5) { // +HHMM
+            isoOffset = isoOffset.slice(0, 3) + ':' + isoOffset.slice(3);
+          }
+        }
+      }
+    }
     
     // Build ISO 8601 string: YYYY-MM-DDTHH:mm:ss+HH:mm
-    const isoString = `${year}-${month}-${day}T${hour}:${minute}:${second}${offsetString}`;
+    const isoString = `${datePart}T${timePart}${isoOffset}`;
     
     // Copy the ISO 8601 timestamp with UTC offset
     await navigator.clipboard.writeText(isoString);
@@ -90,7 +112,16 @@ async function copyTimestampToClipboard(event) {
     
   } catch (e) {
     console.error('Error copying to clipboard:', e);
-    showCopyFeedback(event.target, true);
+    // Fallback to simple UTC ISO string
+    try {
+      const date = new Date(timestamp);
+      await navigator.clipboard.writeText(date.toISOString());
+      showCopyFeedback(event.target);
+      console.log('Fallback: copied UTC ISO string:', date.toISOString());
+    } catch (fallbackError) {
+      console.error('Fallback also failed:', fallbackError);
+      showCopyFeedback(event.target, true);
+    }
   }
 }
 
@@ -401,6 +432,12 @@ document.getElementById("open-options").addEventListener("click", (e) => {
 
 // Dark mode toggle
 document.getElementById("dark-mode-toggle").addEventListener("click", toggleDarkMode);
+
+// Donation button
+document.getElementById("donate-btn").addEventListener("click", () => {
+  // Open Buy Me a Coffee page in a new tab
+  B.tabs.create({ url: "https://www.buymeacoffee.com/JasonHughesSr" });
+});
 
 // Timestamp picker functionality
 document.getElementById("timestamp-btn").addEventListener("click", () => {

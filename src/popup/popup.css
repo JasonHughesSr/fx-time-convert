@@ -59,6 +59,30 @@ li:last-child { border-bottom: none; }
   opacity: 1;
 }
 footer { margin-top: 10px; text-align: right; }
+.donation-section {
+  margin-top: 8px;
+  text-align: center;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}
+.donate-button {
+  background: #FFDD00;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+.donate-button:hover {
+  background: #FFE55C;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
 a { text-decoration: none; color: #0066cc; }
 a:hover { text-decoration: underline; }
 
@@ -258,4 +282,18 @@ body.dark-mode .copy-icon {
 
 body.dark-mode .clickable-time:hover .copy-icon {
   opacity: 0.9;
+}
+
+body.dark-mode .donation-section {
+  border-top-color: #333;
+}
+
+body.dark-mode .donate-button {
+  background: #FFDD00;
+  color: #000000;
+  border-color: #FFDD00;
+}
+
+body.dark-mode .donate-button:hover {
+  background: #FFE55C;
 }

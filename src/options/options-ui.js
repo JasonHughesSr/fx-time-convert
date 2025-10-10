@@ -50,4 +50,13 @@ document.addEventListener('DOMContentLoaded', function() {
       window.close();
     });
   }
+  
+  // Add donation button functionality
+  const donateBtn = document.getElementById('donate-btn');
+  if (donateBtn) {
+    donateBtn.addEventListener('click', function() {
+      // Open Buy Me a Coffee page in a new tab
+      window.open('https://www.buymeacoffee.com/JasonHughesSr', '_blank');
+    });
+  }
 });
