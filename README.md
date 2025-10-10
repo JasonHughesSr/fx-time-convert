@@ -224,10 +224,11 @@ MIT License - see LICENSE file for details
 
 ## Version History
 
-- **v1.0.0**: Initial release with basic timezone display
-- **v1.1.0**: Added custom timestamp picker and clipboard integration
-- **v1.2.0**: Dark mode support and enhanced UI
-- **v1.3.0**: Autocomplete input and improved options page
+- **v0.0.1**: Initial release with basic timezone display
+- **v0.0.2**: Added custom timestamp picker and clipboard integration
+- **v0.1.0**: Dark mode support and enhanced UI
+- **v0.5.0**: Autocomplete input and improved options page
+- **v1.0.1**: Submitted to Firefox Add-on Developer Hub (10/09/2025)
 
 ---
 
