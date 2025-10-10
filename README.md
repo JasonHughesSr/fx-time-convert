@@ -90,6 +90,11 @@ The extension comes pre-configured with these commonly used time zones:
 3. **Quick Add**: Use the clickable timezone examples or autocomplete input
 4. **Copy Timestamps**: Click any time display to copy ISO 8601 format to clipboard
 
+#### Firefox for Android
+- Open the Firefox menu → **Add-ons** → tap **FX Timezones**
+- The extension launches in a full-page tab optimized for mobile layouts
+- All features (dark mode, custom timestamp, copy to clipboard) work the same as on desktop
+
 ### 📅 Custom Timestamp Features
 
 #### Setting a Custom Time:
@@ -173,23 +178,31 @@ Use IANA time zone identifiers like:
 
 ## Browser Compatibility
 
-- **Firefox**: Fully supported (Manifest V3)
+- **Firefox (desktop)**: Fully supported (Manifest V3)
+- **Firefox for Android**: Supported via full-page interface launched from the Add-ons menu
 - **Chrome/Edge**: Compatible (with minor API differences)
-- **Storage**: Syncs across devices when browser sync is enabled
+- **Storage**: Uses the WebExtension storage APIs — attempts `browser.storage.sync` so data can travel with your Firefox profile, and transparently falls back to `browser.storage.local` when sync is missing (such as on Android)
 
 ## Privacy & Data
 
 - **No external servers**: All processing happens locally
 - **No data collection**: Extension doesn't track or transmit user data
-- **Local storage only**: Timezone preferences stored in browser storage
+- **Browser storage only**: Preferences stay inside your browser profile (sync is optional and uses Firefox's encrypted profile storage)
 - **No permissions abuse**: Only requests necessary storage permissions
 
 ## Development
 
 Built with:
-- **Manifest V3** for modern Firefox extensions
+- **Manifest V3** service worker for modern Firefox compatibility (including Android)
 - **Vanilla JavaScript** (no frameworks - fast and lightweight)
-- **Browser Storage API** for persistence and sync
+- **Browser Storage API** with sync-aware helpers for persistence
+
+### How storage works
+
+- The popup, options page, and debug helper all call small `storageGet`/`storageSet` utilities.
+- Each utility first tries `browser.storage.sync` so that, when Firefox Sync is turned on, your timezone list and dark-mode choice follow you to other signed-in devices.
+- If `storage.sync` throws (common on Firefox for Android, or when the user disables Sync), the code automatically retries with `browser.storage.local` so nothing is lost.
+- Both storage areas live entirely in the browser – no external servers are involved, and the same data schema is written to whichever area is available.
 - **Intl.DateTimeFormat** for accurate time zone handling
 - **CSS Grid & Flexbox** for responsive layouts
 - **Content Security Policy** compliant code
