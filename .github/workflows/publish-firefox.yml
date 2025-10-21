@@ -1,0 +1,58 @@
+name: Publish to Firefox (AMO)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install web-ext
+        run: npm install --global web-ext@8
+
+      - name: Install dependencies (if any)
+        run: |
+          if [ -f package.json ]; then npm ci; fi
+
+      - name: Lint extension
+        run: |
+          npx web-ext lint --source-dir src || true
+
+      - name: Build XPI
+        run: |
+          # build step if you have a build script; otherwise just package the src dir
+          if [ -f package.json ] && npm run | grep -q build; then
+            npm run build
+            WEB_EXT_SRC=dist
+          else
+            WEB_EXT_SRC=src
+          fi
+          mkdir -p web-ext-artifacts
+          web-ext build --source-dir "$WEB_EXT_SRC" --overwrite-dest --artifacts-dir web-ext-artifacts
+
+      - name: Sign with AMO (unlisted)
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          # signs via Mozilla API; use --channel listed to submit to listed channel (careful)
+          web-ext sign --source-dir "${WEB_EXT_SRC:-src}" \
+            --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" \
+            --overwrite-dest --artifacts-dir web-ext-artifacts \
+            --channel unlisted
+
+      - name: Upload signed XPI as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-xpi
+          path: web-ext-artifacts/*.xpi
