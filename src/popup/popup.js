@@ -128,11 +128,43 @@ async function toggleDarkMode() {
   }
 }
 
-// Clipboard functionality
+/* -- New helper: format a timestamp for a specific timezone (ISO-like + offset + tz id) -- */
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function formatTimestampForTimezone(timestampISO, tz) {
+  try {
+    const d = new Date(timestampISO);
+    // Produce the wall-time components for the timezone and return ISO-like string without offset/tz id
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+    const parts = fmt.formatToParts(d);
+    const part = (type) => (parts.find(p => p.type === type) || {}).value || '00';
+
+    const year = part('year'), month = part('month'), day = part('day');
+    const hour = part('hour'), minute = part('minute'), second = part('second');
+
+    // Return ISO-like wall time WITHOUT offset or timezone id
+    return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+  } catch (e) {
+    console.error('formatTimestampForTimezone error:', e);
+    // Fallback: use the ISO string trimmed to seconds
+    return (new Date(timestampISO)).toISOString().slice(0,19);
+  }
+}
+/* -- end helper -- */
+
+/* -- Updated copy function to use timezone-aware format -- */
 async function copyTimestampToClipboard(event) {
   try {
     // Resolve the element that actually contains the data attributes
-    // prefer event.currentTarget (the element the listener was attached to)
     let el = event.currentTarget || event.target;
     if (el && typeof el.closest === 'function') {
       el = el.closest('[data-timezone][data-timestamp]') || el;
@@ -146,17 +178,14 @@ async function copyTimestampToClipboard(event) {
       return;
     }
 
-    const date = new Date(timestamp);
-
-    // Best-effort: build an ISO-like string with offset for readability.
-    // Building an exact timezone offset is tricky cross-platform; fallback to UTC ISO.
-    let textToCopy = date.toISOString();
+    // Format the displayed timestamp in the row's timezone (fallback to local tz)
+    const tz = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const textToCopy = formatTimestampForTimezone(timestamp, tz);
 
     // Try navigator.clipboard first (modern), then fallback to execCommand copy.
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       await navigator.clipboard.writeText(textToCopy);
     } else {
-      // Fallback for environments where navigator.clipboard isn't available
       const ta = document.createElement('textarea');
       ta.value = textToCopy;
       ta.setAttribute('readonly', '');
@@ -171,7 +200,7 @@ async function copyTimestampToClipboard(event) {
 
     // show user feedback
     showCopyFeedback(el);
-    console.log('Copied timestamp to clipboard:', textToCopy, 'for timezone:', timezone);
+    console.log('Copied timestamp to clipboard:', textToCopy, 'for timezone:', tz);
   } catch (e) {
     console.error('Error copying to clipboard:', e);
     showCopyFeedback(event.currentTarget || event.target, true);
